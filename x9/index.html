@@ -123,6 +123,7 @@ function diff() {
     if (a.used && !(b0 && b0.used)) { out.push('Wykorzystany: ' + T(d)); days.add(d); }
     if (!a.used && b0 && b0.used) { out.push('Cofnęła wykorzystanie: ' + T(d)); days.add(d); }
   });
+  if (cur.s && cur.s !== s0.s) out.push('Kliknęła TAK w „Niespodziance dla Mikołaja” (' + new Date(cur.s).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '). Do realizacji tego wieczoru!');
   return { list: out, days };
 }
 async function pull() {
