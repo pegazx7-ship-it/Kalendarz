@@ -48,12 +48,11 @@ display:flex;align-items:center;justify-content:center;transition:transform .15s
 .tile span{position:relative;z-index:1;background:var(--bd);color:var(--bt);padding:5px 8px;border-radius:50%;min-width:46px;min-height:46px;
 display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--rb),0 3px 8px #0005}
 /* cztery rodzaje papieru */
-.d1{background:linear-gradient(160deg,#8c1c3a,#560b20)}
-.d2{background:radial-gradient(circle at 25% 25%,#f0bf5a 0 3px,transparent 3.5px) 0 0/18px 18px,radial-gradient(circle at 75% 75%,#f0bf5a 0 3px,transparent 3.5px) 0 0/18px 18px,linear-gradient(160deg,#7e1733,#520a1e);--rb:#f6ecdc;--bd:#f6ecdc;--bt:#5a0c22}
-.d2::after{display:none}
-.d3{background:repeating-linear-gradient(45deg,#8c1c3a 0 10px,#5e0d24 10px 20px);--rb:#f0bf5a}
-.d3::before{display:none}
-.d4{background:radial-gradient(circle,#f0bf5a 0 1.5px,transparent 2px) 0 0/16px 16px,radial-gradient(circle,#f0bf5a99 0 1px,transparent 1.5px) 8px 8px/16px 16px,linear-gradient(160deg,#6e1230,#4a081a);--rb:#1d6b4f}
+.d1,.d2,.d3,.d4{background:radial-gradient(120% 90% at 20% 0%,#ffffff1f,transparent 55%),linear-gradient(150deg,#8e1b38 0%,#6b1028 50%,#470818 100%);--rb:linear-gradient(90deg,#b8862b,#f7d98a 50%,#b8862b);--bd:#5a0c22;--bt:#f3cf7a}
+.d2::after,.d3::before{display:block}
+.tile::before{width:6px;left:calc(50% - 3px);background:linear-gradient(90deg,#9c6f1f,#f7d98a 50%,#9c6f1f)}
+.tile::after{height:6px;top:calc(50% - 3px);background:linear-gradient(#9c6f1f,#f7d98a 50%,#9c6f1f)}
+.tile span{box-shadow:0 0 0 2px #e9c46a,0 0 0 5px #5a0c22,0 4px 10px #0007}
 .tile.w2{grid-column:span 2}.tile.h2{grid-row:span 2}.tile.big{grid-column:span 2;grid-row:span 2;font-size:48px}
 .tile.big span,.tile.h2 span{min-width:64px;min-height:64px}
 .tile.locked{filter:saturate(.6) brightness(.82);cursor:default}
@@ -72,8 +71,8 @@ box-shadow:0 0 0 2px var(--gold),0 14px 40px #0008;position:relative;margin-top:
 .garland{display:block;width:100%;height:46px;margin:-34px 0 0;position:relative;z-index:2;overflow:visible}
 .garland .b{animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.45}}
-.tile{outline:2px dashed #ffffff40;outline-offset:-7px}
-.tile.open{outline-color:#c8102e55}
+.tile{outline:1px solid #f0bf5a66;outline-offset:-6px}
+.tile.open{outline-color:#b8862b88}
 .card{border:8px solid transparent!important;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(45deg,#c8102e 0 12px,#f6ecdc 12px 24px) border-box!important;box-shadow:0 0 0 2px var(--gold),0 20px 60px #000a!important}
 .lock .frame{display:flex;flex-direction:column;align-items:center;padding:28px 16px 22px;width:100%;max-width:460px}
 @media(prefers-reduced-motion:reduce){.garland .b{animation:none}}
@@ -236,7 +235,7 @@ function renderCal() {
     const cls = ['tile', 'd' + (i % 4 + 1), BIG.includes(d) ? 'big' : WIDE.includes(d) ? 'w2' : TALL.includes(d) ? 'h2' : '', isOpen ? 'open' : can ? 'ready' : 'locked'].join(' ');
     const lbl = isOpen ? SURPRISES[d - 1].t : can ? 'Otwórz okienko ' + d : 'Okienko ' + d + ', zamknięte';
     return '<button class="' + cls + '" data-d="' + d + '" aria-label="' + lbl + '"><span>' + d + '</span>' +
-      (isOpen ? '<small>otwarte</small>' : '') + '</button>';
+      '' + '</button>';
   }).join('');
   app.innerHTML = '<h1>Kalendarz adwentowy</h1>' +
     '<p class="sub">' + todayTxt + ' · otwarte <b>' + opened.length + '</b> z 31</p>' +
