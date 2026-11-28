@@ -113,6 +113,12 @@ background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,se
 .wa>div:first-child{flex:1 1 100%}
 .wctl .wdate{flex:1 1 auto}
 .wi small{display:block}
+.wb.save{background:#800020}
+.wb.save:disabled{background:#d9c3a8;color:#fff;cursor:default}
+.wa>.wctl,.wa>.wctl2{flex:1 1 100%}
+.wctl2{width:100%;display:flex;justify-content:flex-end;margin-top:6px}
+.wctl2 .wb{min-height:36px;font-size:13px}
+.toast{z-index:40}
 .wi small.plan{color:#1d6b4f;font-weight:800}
 #sb{font-size:19px!important;line-height:1.5;font-weight:600;color:#2a0610!important;background:#fff;border:1px solid #e6cfa0;border-left:5px solid #b8862b;border-radius:12px;padding:14px 16px;margin:0 0 18px!important;text-align:left;box-shadow:0 2px 8px #0000000f}
 .card h2{color:#5a0c22}
@@ -305,7 +311,8 @@ function renderWallet() {
   const rowA = d => { const w = wallet[d]; return '<div class="wi wa"><div><b>' + esc(SURPRISES[d - 1].t) + '</b>' +
     (w.date ? '<small class="plan">Termin: ' + esc(fmtDate(w.date)) + '</small>' : '<small>Z okienka ' + d + ' grudnia · wybierz termin</small>') + '</div>' +
     '<div class="wctl"><label class="wdate">Termin realizacji<input type="date" data-date="' + d + '" min="' + min + '" value="' + esc(w.date || '') + '"></label>' +
-    '<button class="wb" data-use="' + d + '">Wykorzystany</button></div></div>'; };
+    '<button class="wb save" data-save="' + d + '" disabled>Zapisz</button></div>' +
+    '<div class="wctl2"><button class="wb undo" data-use="' + d + '">Wykorzystany</button></div></div>'; };
   const rowD = d => '<div class="wi wdone"><div><b>' + esc(SURPRISES[d - 1].t) + '</b><small>' + (wallet[d].date ? esc(fmtDate(wallet[d].date)) : d + ' grudnia') + '</small></div><button class="wb undo" data-undo="' + d + '">Cofnij</button></div>';
   let h = act.length ? act.map(rowA).join('') : '<p class="wempty">' + (done.length ? 'Wszystkie bony wykorzystane!' : 'Portfel jest pusty. Trafią tu bony do realizacji w innym terminie.') + '</p>';
   if (done.length) h += '<p class="wh">Wykorzystane</p>' + done.map(rowD).join('');
@@ -327,12 +334,21 @@ document.getElementById('sw').addEventListener('click', e => {
   if (u) { const d = +u.dataset.use; wallet[d].used = true; saveWallet(); renderWallet(); push('Wykorzystany bon: ' + SURPRISES[d - 1].t); }
   if (b) { const d = +b.dataset.undo; wallet[d].used = false; saveWallet(); renderWallet(); push('Cofnięte: ' + SURPRISES[d - 1].t + ' wraca do portfela'); }
 });
-document.getElementById('sw').addEventListener('change', e => {
+const dateEdit = e => {
   const i = e.target.closest('[data-date]');
   if (!i) return;
-  const d = +i.dataset.date;
+  const d = +i.dataset.date, btn = document.querySelector('[data-save="' + d + '"]');
+  if (btn) btn.disabled = i.value === (wallet[d].date || '');
+};
+document.getElementById('sw').addEventListener('input', dateEdit);
+document.getElementById('sw').addEventListener('change', dateEdit);
+document.getElementById('sw').addEventListener('click', e => {
+  const sb = e.target.closest('[data-save]');
+  if (!sb || sb.disabled) return;
+  const d = +sb.dataset.save, i = document.querySelector('[data-date="' + d + '"]');
   wallet[d].date = i.value;
   saveWallet(); renderWallet();
+  showToast(i.value ? 'Zapisano termin: ' + fmtDate(i.value) : 'Usunięto termin');
   push(i.value ? 'Karolina zaplanowała: ' + SURPRISES[d - 1].t + ' na ' + fmtDate(i.value) : 'Karolina usunęła termin: ' + SURPRISES[d - 1].t);
 });
 function dayActions(d) {

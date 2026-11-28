@@ -67,6 +67,9 @@ h3{font:400 22px/1.2 "Yeseva One",serif;margin:28px 0 10px}
 .tagn{display:inline-block;background:var(--gold);color:var(--pi);font-weight:800;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .push{background:#0003;border:1px solid #ffffff22;border-radius:16px;padding:14px 16px;font-size:15px}
 .push code{background:#fff1;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.xt{margin-top:6px;background:#f0bf5a26;border-left:4px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:14px}
+.xt b{color:var(--gold)}
+.list li.tmr .xt{background:#f0bf5a33}.list li.tmr .xt b{color:#9c6f1f}
 .note{color:var(--soft);font-size:13px;margin-top:20px;text-align:center}
 </style>
 </head>
@@ -163,11 +166,16 @@ function render() {
   if (inDec(today)) td.innerHTML = 'Dziś (' + today.getDate() + '.12) w kalendarzu: <b>' + esc(P[today.getDate() - 1][0]) + '</b>' + (pToday.length ? '<br>Z portfela na dziś: <b>' + pToday.map(d => esc(P[d - 1][0])).join(', ') + '</b>' : '');
   else if (today < new Date(Y, 11, 1)) td.innerHTML = 'Kalendarz startuje 1 grudnia o północy. Nie zapomnij wysłać Karolinie linku.';
   else td.style.display = 'none';
+  const byDate = {};
+  Object.keys(W).forEach(k => { if (!W[k].used && W[k].date) (byDate[W[k].date] = byDate[W[k].date] || []).push(+k); });
+  const xt = iso => (byDate[iso] || []).map(d => '<div class="xt"><b>+ Z portfela Karoliny:</b> ' + esc(P[d - 1][0]) + ' · ' + esc(P[d - 1][1]) + '</div>').join('');
+  const outside = Object.keys(byDate).filter(iso => !iso.startsWith(Y + '-12-')).sort();
   document.getElementById('list').innerHTML = P.map(([t, p], i) => {
     const day = new Date(Y, 11, i + 1);
     const cls = (day < today ? 'past' : (next && next.d === i + 1 ? 'tmr' : '')) + (ch.days.has(i + 1) ? ' newd' : '');
-    return '<li class="' + cls + '"><div class="d">' + (i + 1) + '<small>' + DN[day.getDay()] + '</small></div><div><strong>' + esc(t) + (ch.days.has(i + 1) ? '<span class="tagn">nowe</span>' : '') + '</strong><small>' + esc(p) + '</small></div></li>';
-  }).join('');
+    return '<li class="' + cls + '"><div class="d">' + (i + 1) + '<small>' + DN[day.getDay()] + '</small></div><div><strong>' + esc(t) + (ch.days.has(i + 1) ? '<span class="tagn">nowe</span>' : '') + '</strong><small>' + esc(p) + '</small>' + xt(isoDay(day)) + '</div></li>';
+  }).join('') + outside.map(iso => { const x = new Date(iso + 'T12:00:00');
+    return '<li class="newd"><div class="d">' + x.getDate() + '<small>' + (x.getMonth() + 1) + '.' + String(x.getFullYear()).slice(2) + '</small></div><div><strong>Poza grudniem</strong>' + xt(iso) + '</div></li>'; }).join('');
 }
 document.addEventListener('click', e => { if (e.target.id === 'okb') { seen = cur; sv('plan-seen', seen); render(); } });
 render();
