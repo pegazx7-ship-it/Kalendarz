@@ -50,6 +50,23 @@ h3{font:400 22px/1.2 "Yeseva One",serif;margin:28px 0 10px}
 .list .d small{display:block;font:800 12px Nunito,sans-serif;color:var(--soft)}
 .list strong{display:block}
 .list small{color:var(--soft);font-size:14px}
+.chg{margin:0 0 16px;border:2px solid var(--gold);border-radius:18px;padding:14px 16px;background:#f0bf5a1f;box-shadow:0 0 24px #f0bf5a44}
+.chg h3{margin:0 0 8px;font-size:20px;color:var(--gold)}
+.chg ul{margin:0 0 12px;padding-left:20px}.chg li{margin-bottom:4px}
+.okb{border:0;border-radius:999px;background:var(--gold);color:var(--pi);font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;cursor:pointer}
+.sync{color:var(--soft);font-size:13px;margin:-8px 0 16px}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wl li{padding:10px 12px;border-radius:12px;background:#ffffff0d;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.wl li.new{background:#f0bf5a2b;box-shadow:inset 0 0 0 2px var(--gold)}
+.wl li.usedx strong{text-decoration:line-through;opacity:.6}
+.wl small{color:var(--soft);font-size:13px;display:block}
+.st{font-weight:800;font-size:13px;white-space:nowrap;color:var(--gold)}
+.extra{margin-top:12px;background:#fff;border-radius:14px;padding:12px 14px;border-left:6px solid var(--gold);color:var(--pi)}
+.extra b{display:block;font-size:13px;color:#9c6f1f}
+.list li.newd{box-shadow:inset 0 0 0 2px var(--gold)}
+.tagn{display:inline-block;background:var(--gold);color:var(--pi);font-weight:800;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.push{background:#0003;border:1px solid #ffffff22;border-radius:16px;padding:14px 16px;font-size:15px}
+.push code{background:#fff1;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
 .note{color:var(--soft);font-size:13px;margin-top:20px;text-align:center}
 </style>
 </head>
@@ -57,8 +74,12 @@ h3{font:400 22px/1.2 "Yeseva One",serif;margin:28px 0 10px}
 <div class="wrap">
   <h1>Plan na jutro</h1>
   <p class="sub" id="sub"></p>
+  <p class="sync" id="sync"></p>
+  <div id="chg"></div>
   <div class="big" id="big"></div>
   <div class="today" id="today"></div>
+  <h3>Portfel Karoliny</h3>
+  <ul class="wl" id="wl"></ul>
   <h3>Do kupienia wcześniej</h3>
   <ul class="shop">
     <li>Świece i coś do picia na kolację <span>do 4.12</span></li>
@@ -69,11 +90,44 @@ h3{font:400 22px/1.2 "Yeseva One",serif;margin:28px 0 10px}
   </ul>
   <h3>Cały grudzień</h3>
   <ul class="list" id="list"></ul>
-  <p class="note">Strona sama sprawdza dzisiejszą datę. Wejdź codziennie po południu.</p>
+  <h3>Powiadomienia na telefon</h3>
+  <div class="push">Zainstaluj darmową aplikację <b>ntfy</b> z App Store, kliknij <b>+</b> i wpisz temat: <code>kal-394c3995b6ff</code>. Każda zmiana od Karoliny przyjdzie jako powiadomienie.</div>
+  <p class="note">Strona sama sprawdza dzisiejszą datę i zmiany od Karoliny.</p>
 </div>
 <script>
 {
 const P = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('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'.split('').reverse().join('')), c => c.charCodeAt(0))));
+const TOPIC = 'kal-394c3995b6ff', WALLET = [2, 7, 9, 12, 15, 16, 22, 28];
+const ld = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let cur = ld('plan-last'), seen = ld('plan-seen');
+const fmtD = v => { const x = new Date(v + 'T12:00:00'); return isNaN(x) ? v : x.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' }); };
+const isoDay = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+function diff() {
+  if (!cur) return { list: [], days: new Set() };
+  const s0 = seen || { o: [], w: {} }, out = [], days = new Set();
+  const T = d => P[d - 1][0];
+  cur.o.filter(d => !s0.o.includes(d)).sort((a, b) => a - b).forEach(d => { out.push('Otworzyła okienko ' + d + ': ' + T(d)); days.add(d); });
+  Object.keys(cur.w).forEach(k => {
+    const d = +k, a = cur.w[k], b0 = s0.w[k];
+    if (!b0) { if (!WALLET.includes(d)) out.push('Przełożyła na inny dzień: ' + T(d)); days.add(d); }
+    if (a.date && (!b0 || b0.date !== a.date)) { out.push('Zaplanowała: ' + T(d) + ' na ' + fmtD(a.date)); days.add(d); }
+    if (!a.date && b0 && b0.date) { out.push('Usunęła termin: ' + T(d)); days.add(d); }
+    if (a.used && !(b0 && b0.used)) { out.push('Wykorzystany: ' + T(d)); days.add(d); }
+    if (!a.used && b0 && b0.used) { out.push('Cofnęła wykorzystanie: ' + T(d)); days.add(d); }
+  });
+  return { list: out, days };
+}
+async function pull() {
+  try {
+    const res = await fetch('https://ntfy.sh/' + TOPIC + '-dane/json?poll=1&since=all');
+    const lines = (await res.text()).trim().split('\n');
+    let last = null;
+    for (const l of lines) { try { const m = JSON.parse(l); if (m.event === 'message' && m.message) { const sn = JSON.parse(m.message); if (sn && sn.o && sn.w && (!last || sn.t >= last.t)) last = sn; } } catch (e) {} }
+    if (last && (!cur || last.t >= cur.t)) { cur = last; sv('plan-last', cur); }
+  } catch (e) {}
+  render();
+}
 const Y = 2026, DN = ['nd','pn','wt','śr','czw','pt','sob'];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render() {
@@ -93,18 +147,33 @@ function render() {
   } else {
     big.innerHTML = '<span class="lbl">Po grudniu</span><h2>Kalendarz zakończony</h2><p class="what">Wszystkie okienka są już otwarte.</p>';
   }
+  const tIso = isoDay(tmr), dIso = isoDay(today);
+  const ch = diff();
+  document.getElementById('sync').textContent = cur ? 'Ostatnia aktualizacja od Karoliny: ' + new Date(cur.t).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Zmiany od Karoliny pojawią się tu, gdy zacznie otwierać kalendarz.';
+  document.getElementById('chg').innerHTML = ch.list.length ? '<div class="chg"><h3>Nowe zmiany od Karoliny</h3><ul>' + ch.list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><button class="okb" id="okb">OK, widziałem</button></div>' : '';
+  const W = cur ? cur.w : {};
+  const planned = Object.keys(W).filter(k => !W[k].used && W[k].date === tIso).map(Number);
+  if (planned.length) big.innerHTML += planned.map(d => '<div class="extra"><b>Z portfela Karoliny na jutro</b>' + esc(P[d - 1][0]) + ' · ' + esc(P[d - 1][1]) + '</div>').join('');
+  const wk = Object.keys(W).map(Number).sort((a, b) => (W[a].used - W[b].used) || ((W[a].date || '9') > (W[b].date || '9') ? 1 : -1));
+  document.getElementById('wl').innerHTML = wk.length ? wk.map(d => { const w = W[d];
+    return '<li class="' + (w.used ? 'usedx ' : '') + (ch.days.has(d) ? 'new' : '') + '"><div><strong>' + esc(P[d - 1][0]) + (ch.days.has(d) ? '<span class="tagn">nowe</span>' : '') + '</strong><small>z okienka ' + d + ' grudnia</small></div><span class="st">' +
+      (w.used ? 'wykorzystany' : w.date ? esc(fmtD(w.date)) : 'bez terminu') + '</span></li>'; }).join('') : '<li><small>Na razie pusto.</small></li>';
   const td = document.getElementById('today');
-  if (inDec(today)) td.innerHTML = 'Dziś (' + today.getDate() + '.12) w kalendarzu: <b>' + esc(P[today.getDate() - 1][0]) + '</b>';
+  const pToday = Object.keys(W).filter(k => !W[k].used && W[k].date === dIso).map(Number);
+  if (inDec(today)) td.innerHTML = 'Dziś (' + today.getDate() + '.12) w kalendarzu: <b>' + esc(P[today.getDate() - 1][0]) + '</b>' + (pToday.length ? '<br>Z portfela na dziś: <b>' + pToday.map(d => esc(P[d - 1][0])).join(', ') + '</b>' : '');
   else if (today < new Date(Y, 11, 1)) td.innerHTML = 'Kalendarz startuje 1 grudnia o północy. Nie zapomnij wysłać Karolinie linku.';
   else td.style.display = 'none';
   document.getElementById('list').innerHTML = P.map(([t, p], i) => {
     const day = new Date(Y, 11, i + 1);
-    const cls = day < today ? 'past' : (next && next.d === i + 1 ? 'tmr' : '');
-    return '<li class="' + cls + '"><div class="d">' + (i + 1) + '<small>' + DN[day.getDay()] + '</small></div><div><strong>' + esc(t) + '</strong><small>' + esc(p) + '</small></div></li>';
+    const cls = (day < today ? 'past' : (next && next.d === i + 1 ? 'tmr' : '')) + (ch.days.has(i + 1) ? ' newd' : '');
+    return '<li class="' + cls + '"><div class="d">' + (i + 1) + '<small>' + DN[day.getDay()] + '</small></div><div><strong>' + esc(t) + (ch.days.has(i + 1) ? '<span class="tagn">nowe</span>' : '') + '</strong><small>' + esc(p) + '</small></div></li>';
   }).join('');
 }
+document.addEventListener('click', e => { if (e.target.id === 'okb') { seen = cur; sv('plan-seen', seen); render(); } });
 render();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+pull();
+setInterval(pull, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
 }
 </script>
 </body>

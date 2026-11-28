@@ -102,6 +102,18 @@ background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,se
 .spark{position:fixed;z-index:30;width:8px;height:8px;border-radius:2px;pointer-events:none}
 .ov.on{animation:fadein .3s}
 @keyframes fadein{from{background:#03140e00}}
+.btn{background:none!important;color:#8a6a5a!important;font:700 14px Nunito,sans-serif!important;text-decoration:underline;text-underline-offset:3px;min-height:44px!important;padding:0 16px!important}
+#sa{margin:-6px 0 14px}
+.later{border:1.5px solid #800020;background:none;color:#800020;font:800 14px Nunito,sans-serif;border-radius:999px;min-height:42px;padding:0 16px;cursor:pointer}
+.inw{font-weight:800;font-size:14px;color:#1d6b4f;margin:0}
+.wi{flex-wrap:wrap}
+.wctl{display:flex;gap:8px;align-items:flex-end;width:100%;margin-top:6px}
+.wdate{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:800;color:#9a5a66}
+.wdate input{font:600 16px Nunito,sans-serif;min-height:42px;border:1.5px solid #d9c3a8;border-radius:10px;padding:0 8px;background:#fff;color:var(--paperInk);width:100%}
+.wa>div:first-child{flex:1 1 100%}
+.wctl .wdate{flex:1 1 auto}
+.wi small{display:block}
+.wi small.plan{color:#1d6b4f;font-weight:800}
 .foot{color:var(--soft);font-size:13px;text-align:center;margin-top:22px}
 /* ekran blokady */
 .lock{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -138,6 +150,7 @@ transition:.25s;z-index:20;font-size:15px;text-align:center;width:max-content;ma
     <span class="kind" id="sk"></span>
     <h2 id="st"></h2>
     <p id="sb"></p>
+    <div id="sa"></div>
     <ol id="sr">
       <li><b>Bez podglądania.</b> Każde okienko otwierasz dopiero w jego dniu. Kafelki pilnują tego same, więc nawet nie próbuj.</li>
       <li><b>Bony nie przepadają.</b> Jeśli atrakcja nie może się odbyć w swoim dniu, przesuwamy ją na najbliższy możliwy termin.</li>
@@ -178,9 +191,19 @@ const unlocked = d => now() >= new Date(YEAR, 11, d, 0, 0, 0);
 
 let opened = [];
 try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { opened = []; }
-let used = [];
-try { used = JSON.parse(localStorage.getItem(KEY + '-uzyte') || '[]'); } catch (e) { used = []; }
-const saveUsed = () => { if (PREVIEW) return; try { localStorage.setItem(KEY + '-uzyte', JSON.stringify(used)); } catch (e) {} };
+let wallet = {};
+try { wallet = JSON.parse(localStorage.getItem(KEY + '-portfel') || '{}') || {}; } catch (e) { wallet = {}; }
+const saveWallet = () => { if (PREVIEW) return; try { localStorage.setItem(KEY + '-portfel', JSON.stringify(wallet)); } catch (e) {} };
+const TOPIC = 'kal-394c3995b6ff';
+function push(msg) {
+  if (PREVIEW) return;
+  const send = o => { try { fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(o) }).catch(() => {}); } catch (e) {} };
+  send({ topic: TOPIC + '-dane', message: JSON.stringify({ o: opened, w: wallet, t: Date.now() }) });
+  if (msg) send({ topic: TOPIC, title: 'Kalendarz adwentowy', message: msg, tags: ['gift'] });
+  try { localStorage.setItem(KEY + '-sync', String(Date.now())); } catch (e) {}
+}
+const fmtDate = v => { const x = new Date(v + 'T12:00:00'); return isNaN(x) ? v : x.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' }); };
+const isoDay = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
 const save = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} };
 
 const plDays = n => n === 1 ? 'dzień' : 'dni';
@@ -262,22 +285,28 @@ function showToast(msg) {
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function walletLabel() {
-  const n = opened.filter(d => WALLET.includes(d) && !used.includes(d)).length;
+  const n = Object.keys(wallet).filter(d => !wallet[d].used).length;
   return n === 0 ? 'bony do wykorzystania' : n === 1 ? '1 bon do wykorzystania' : n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' bony' : ' bonów') + ' do wykorzystania';
 }
 function panel(mode) {
   document.getElementById('card').classList.toggle('isrules', mode !== 'day');
   document.getElementById('sb').style.display = mode === 'day' ? '' : 'none';
+  document.getElementById('sa').style.display = mode === 'day' ? '' : 'none';
   document.getElementById('sr').style.display = mode === 'rules' ? 'block' : 'none';
   document.getElementById('sw').style.display = mode === 'wallet' ? 'block' : 'none';
 }
 function renderWallet() {
-  const row = (d, done) => '<div class="wi' + (done ? ' wdone' : '') + '"><div><b>' + esc(SURPRISES[d - 1].t) + '</b><small>' + d + ' grudnia · ' + esc(SURPRISES[d - 1].k) + '</small></div>' +
-    '<button class="wb' + (done ? ' undo' : '') + '" data-' + (done ? 'undo' : 'use') + '="' + d + '">' + (done ? 'Cofnij' : 'Wykorzystany') + '</button></div>';
-  const act = opened.filter(d => WALLET.includes(d) && !used.includes(d)).sort((a, b) => a - b);
-  const done = used.filter(d => opened.includes(d) && WALLET.includes(d)).sort((a, b) => a - b);
-  let h = act.length ? act.map(d => row(d, false)).join('') : '<p class="wempty">' + (opened.some(d => WALLET.includes(d)) ? 'Wszystkie bony wykorzystane!' : 'Portfel jest pusty. Bony do wykorzystania w innym terminie same tu trafią.') + '</p>';
-  if (done.length) h += '<p class="wh">Wykorzystane</p>' + done.map(d => row(d, true)).join('');
+  const keys = Object.keys(wallet).map(Number);
+  const act = keys.filter(d => !wallet[d].used).sort((a, b) => a - b);
+  const done = keys.filter(d => wallet[d].used).sort((a, b) => a - b);
+  const min = isoDay(now());
+  const rowA = d => { const w = wallet[d]; return '<div class="wi wa"><div><b>' + esc(SURPRISES[d - 1].t) + '</b>' +
+    (w.date ? '<small class="plan">Termin: ' + esc(fmtDate(w.date)) + '</small>' : '<small>Z okienka ' + d + ' grudnia · wybierz termin</small>') + '</div>' +
+    '<div class="wctl"><label class="wdate">Termin realizacji<input type="date" data-date="' + d + '" min="' + min + '" value="' + esc(w.date || '') + '"></label>' +
+    '<button class="wb" data-use="' + d + '">Wykorzystany</button></div></div>'; };
+  const rowD = d => '<div class="wi wdone"><div><b>' + esc(SURPRISES[d - 1].t) + '</b><small>' + (wallet[d].date ? esc(fmtDate(wallet[d].date)) : d + ' grudnia') + '</small></div><button class="wb undo" data-undo="' + d + '">Cofnij</button></div>';
+  let h = act.length ? act.map(rowA).join('') : '<p class="wempty">' + (done.length ? 'Wszystkie bony wykorzystane!' : 'Portfel jest pusty. Trafią tu bony do realizacji w innym terminie.') + '</p>';
+  if (done.length) h += '<p class="wh">Wykorzystane</p>' + done.map(rowD).join('');
   document.getElementById('sw').innerHTML = h;
 }
 function openWallet() {
@@ -293,8 +322,29 @@ function openWallet() {
 }
 document.getElementById('sw').addEventListener('click', e => {
   const u = e.target.closest('[data-use]'), b = e.target.closest('[data-undo]');
-  if (u) { const d = +u.dataset.use; if (!used.includes(d)) used.push(d); saveUsed(); renderWallet(); }
-  if (b) { const d = +b.dataset.undo; used = used.filter(x => x !== d); saveUsed(); renderWallet(); }
+  if (u) { const d = +u.dataset.use; wallet[d].used = true; saveWallet(); renderWallet(); push('Wykorzystany bon: ' + SURPRISES[d - 1].t); }
+  if (b) { const d = +b.dataset.undo; wallet[d].used = false; saveWallet(); renderWallet(); push('Cofnięte: ' + SURPRISES[d - 1].t + ' wraca do portfela'); }
+});
+document.getElementById('sw').addEventListener('change', e => {
+  const i = e.target.closest('[data-date]');
+  if (!i) return;
+  const d = +i.dataset.date;
+  wallet[d].date = i.value;
+  saveWallet(); renderWallet();
+  push(i.value ? 'Karolina zaplanowała: ' + SURPRISES[d - 1].t + ' na ' + fmtDate(i.value) : 'Karolina usunęła termin: ' + SURPRISES[d - 1].t);
+});
+function dayActions(d) {
+  const w = wallet[d];
+  document.getElementById('sa').innerHTML = w ? '<p class="inw">' + (w.used ? 'Bon wykorzystany' : w.date ? 'W portfelu · termin: ' + esc(fmtDate(w.date)) : 'W portfelu · wybierz termin w portfelu') + '</p>'
+    : '<button class="later" data-later="' + d + '">Przełóż na inny dzień</button>';
+}
+document.getElementById('sa').addEventListener('click', e => {
+  const l = e.target.closest('[data-later]');
+  if (!l) return;
+  const d = +l.dataset.later;
+  wallet[d] = { date: '', used: false };
+  saveWallet(); dayActions(d);
+  push('Karolina przełożyła na inny dzień: ' + SURPRISES[d - 1].t);
 });
 function openRules() {
   const c = document.getElementById('card');
@@ -351,11 +401,18 @@ function openDay(d, r) {
   document.getElementById('sk').textContent = s.k;
   document.getElementById('st').textContent = s.t;
   document.getElementById('sb').textContent = s.b;
-  document.getElementById('sd').textContent = d + ' ' + MONTHS[11] + (!WALLET.includes(d) ? '' : used.includes(d) ? ' · wykorzystany' : ' · bon trafia do portfela');
+  document.getElementById('sd').textContent = d + ' ' + MONTHS[11];
+  let msg = '';
+  if (!opened.includes(d)) {
+    opened.push(d); save();
+    if (WALLET.includes(d) && !wallet[d]) { wallet[d] = { date: '', used: false }; saveWallet(); }
+    msg = 'Karolina otworzyła okienko ' + d + ': ' + s.t + (WALLET.includes(d) ? ' (bon w portfelu)' : '');
+  }
+  dayActions(d);
   ov.classList.add('on');
   flyCard(r);
   document.getElementById('close').focus({ preventScroll: true });
-  if (!opened.includes(d)) { opened.push(d); save(); }
+  if (msg) push(msg);
 }
 
 function closeCard() { ov.classList.remove('on'); renderCal(); }
@@ -383,9 +440,10 @@ if (PREVIEW) {
   document.body.appendChild(pv);
   const sel = pv.querySelector('select');
   sel.value = '31';
-  sel.addEventListener('change', () => { simDay = +sel.value; simBase = Date.now(); opened = []; used = []; ov.classList.remove('on'); boot(); });
+  sel.addEventListener('change', () => { simDay = +sel.value; simBase = Date.now(); opened = []; wallet = {}; ov.classList.remove('on'); boot(); });
 }
 function boot() { if (now() < start) renderLock(); else renderCal(); }
+try { if (!PREVIEW && opened.length && Date.now() - (+localStorage.getItem(KEY + '-sync') || 0) > 6 * 3600 * 1000) push(''); } catch (e) {}
 boot();
 timer = setInterval(() => {
   if (mode === 'lock') tick();
