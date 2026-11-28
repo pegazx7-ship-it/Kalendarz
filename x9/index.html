@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plan">
+<meta name="theme-color" content="#0f3a2c">
+<title>Plan na jutro</title>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rzeczowa ściągawka dla Kacpra, w barwach kalendarza
+   IDEA: karteczka z listy zadań Mikołaja na lodówce
+   PICTURE: duża karta "Jutro" z tym, co przygotować
+   COLOUR and TYPE: zieleń choinki, krem, czerwień, złoto; Yeseva One + Nunito
+   LAYOUT: jutro na górze, dziś pod spodem, zakupy, potem cała lista dni */
+:root{color-scheme:dark;--bg:#0f3a2c;--bg2:#071f17;--ink:#fbeee6;--soft:#cfe3d8;--gold:#f0bf5a;--red:#c8102e;--paper:#f6ecdc;--pi:#3a0b18}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 48px}
+h1{font:400 clamp(30px,8vw,42px)/1.05 "Yeseva One",Georgia,serif;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 18px}
+.big{border:9px solid transparent;border-radius:22px;padding:22px 20px;color:var(--pi);
+background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(45deg,var(--red) 0 12px,var(--paper) 12px 24px) border-box;
+box-shadow:0 0 0 2px var(--gold),0 14px 40px #0008}
+.lbl{font-weight:800;font-size:13px;color:#fff;background:var(--red);border-radius:999px;padding:4px 12px;display:inline-block}
+.big h2{font:400 clamp(28px,7.5vw,38px)/1.1 "Yeseva One",serif;margin:10px 0 6px;text-wrap:balance}
+.big .what{margin:0 0 14px;color:#5a3a3a}
+.prep{background:#fff;border-radius:14px;padding:12px 14px;border-left:6px solid var(--red)}
+.prep b{display:block;font-size:13px;color:var(--red)}
+.prep p{margin:2px 0 0;font-size:17px;font-weight:600}
+.today{margin-top:14px;background:#0003;border:1px solid #ffffff22;border-radius:16px;padding:14px 16px}
+.today b{color:var(--gold)}
+h3{font:400 22px/1.2 "Yeseva One",serif;margin:28px 0 10px}
+.shop{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.shop li{background:#0003;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.shop span{color:var(--gold);font-weight:800;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff0d}
+.list li.past{opacity:.45}
+.list li.tmr{background:var(--paper);color:var(--pi)}
+.list li.tmr small{color:#6a4a4a}
+.list .d{font:400 22px/1.1 "Yeseva One",serif;color:var(--gold)}
+.list li.tmr .d{color:var(--red)}
+.list .d small{display:block;font:800 12px Nunito,sans-serif;color:var(--soft)}
+.list strong{display:block}
+.list small{color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:13px;margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Plan na jutro</h1>
+  <p class="sub" id="sub"></p>
+  <div class="big" id="big"></div>
+  <div class="today" id="today"></div>
+  <h3>Do kupienia wcześniej</h3>
+  <ul class="shop">
+    <li>Świece i coś do picia na kolację <span>do 4.12</span></li>
+    <li>Coś słodkiego na Mikołajki <span>do 6.12</span></li>
+    <li>Prezent pod choinkę <span>do 15.12</span></li>
+    <li>Olejek do masażu <span>do 20.12</span></li>
+    <li>Rezerwacja kręgli albo bilardu <span>do 21.12</span></li>
+  </ul>
+  <h3>Cały grudzień</h3>
+  <ul class="list" id="list"></ul>
+  <p class="note">Strona sama sprawdza dzisiejszą datę. Wejdź codziennie po południu.</p>
+</div>
+<script>
+{
+const P = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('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'.split('').reverse().join('')), c => c.charCodeAt(0))));
+const Y = 2026, DN = ['nd','pn','wt','śr','czw','pt','sob'];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tmr = new Date(today); tmr.setDate(tmr.getDate() + 1);
+  const inDec = d => d.getFullYear() === Y && d.getMonth() === 11;
+  document.getElementById('sub').textContent = 'Dziś ' + today.toLocaleDateString('pl-PL', {weekday:'long', day:'numeric', month:'long'});
+  const big = document.getElementById('big');
+  let next;
+  if (inDec(tmr)) next = { d: tmr.getDate(), lbl: 'Jutro, ' + tmr.getDate() + ' grudnia (' + DN[tmr.getDay()] + ')' };
+  else if (tmr < new Date(Y, 11, 1)) next = { d: 1, lbl: 'Pierwsze okienko, 1 grudnia (wt)' };
+  if (next) {
+    const [t, p] = P[next.d - 1];
+    big.innerHTML = '<span class="lbl">' + esc(next.lbl) + '</span><h2>' + esc(t) + '</h2>' +
+      '<div class="prep"><b>Przygotuj</b><p>' + esc(p) + '</p></div>';
+  } else {
+    big.innerHTML = '<span class="lbl">Po grudniu</span><h2>Kalendarz zakończony</h2><p class="what">Wszystkie okienka są już otwarte.</p>';
+  }
+  const td = document.getElementById('today');
+  if (inDec(today)) td.innerHTML = 'Dziś (' + today.getDate() + '.12) w kalendarzu: <b>' + esc(P[today.getDate() - 1][0]) + '</b>';
+  else if (today < new Date(Y, 11, 1)) td.innerHTML = 'Kalendarz startuje 1 grudnia o północy. Nie zapomnij wysłać Karolinie linku.';
+  else td.style.display = 'none';
+  document.getElementById('list').innerHTML = P.map(([t, p], i) => {
+    const day = new Date(Y, 11, i + 1);
+    const cls = day < today ? 'past' : (next && next.d === i + 1 ? 'tmr' : '');
+    return '<li class="' + cls + '"><div class="d">' + (i + 1) + '<small>' + DN[day.getDay()] + '</small></div><div><strong>' + esc(t) + '</strong><small>' + esc(p) + '</small></div></li>';
+  }).join('');
+}
+render();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+}
+</script>
+</body>
+</html>
