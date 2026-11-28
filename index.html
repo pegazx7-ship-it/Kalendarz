@@ -308,6 +308,7 @@ function walletLabel() {
   return n === 0 ? 'bony do wykorzystania' : n === 1 ? '1 bon do wykorzystania' : n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' bony' : ' bonów') + ' do wykorzystania';
 }
 function panel(mode) {
+  document.getElementById('st').style.display = '';
   document.getElementById('card').classList.toggle('isrules', mode !== 'day');
   document.getElementById('sb').style.display = mode === 'day' ? '' : 'none';
   document.getElementById('sa').style.display = mode === 'day' ? '' : 'none';
@@ -406,7 +407,7 @@ function santaYes() {
   const s = SURPRISES[SANTA - 1];
   panel('santa');
   document.getElementById('card').classList.add('isrules');
-  document.getElementById('st').textContent = 'Niespodzianka dla Mikołaja';
+  document.getElementById('st').style.display = 'none';
   document.getElementById('sm').innerHTML = '<img alt="" src="' + SANTA_IMG + '"><p></p>';
   document.querySelector('#sm p').textContent = s.b;
   document.getElementById('card').scrollTop = 0;
