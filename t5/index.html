@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adwent">
+<meta name="theme-color" content="#0f3a2c">
+<title>Test kalendarza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: czuły, odświętny, intymny — prezent od jednej osoby dla drugiej
+   IDEA: prawdziwy kalendarz adwentowy z zapakowanymi okienkami w przypadkowej kolejności
+   PICTURE: siatka 31 paczuszek z kokardkami, Wigilia jako największa paczka
+   COLOUR and TYPE: głębokie wino, malinowy i butelkowa zieleń paczek, złoto jako akcent; Yeseva One + Nunito
+   LAYOUT: tytuł i licznik nad siatką, siatka to całość pierwszego ekranu, okienko otwiera się jako karta */
+:root{color-scheme:dark;--bg:#0f3a2c;--bg2:#071f17;--ink:#fbeee6;--soft:#cfe3d8;--gold:#f0bf5a;--gold2:#c9922e;
+--p1:#800020;--p2:#1d6b4f;--p3:#9c2a48;--p4:#0f3a2c;--paper:#fff6ef;--paperInk:#3a0b18}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2)}html,body{min-height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1f5c45 0%,transparent 70%),
+radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 9%,#fff7 50%,transparent 51%),
+radial-gradient(1px 1px at 40% 30%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 42%,#fff5 50%,transparent 51%),
+radial-gradient(1px 1px at 24% 60%,#fff5 50%,transparent 51%),radial-gradient(1.5px 1.5px at 62% 75%,#fff4 50%,transparent 51%),
+linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);
+font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px 40px}
+h1{font:400 clamp(32px,8vw,48px)/1.05 "Yeseva One",Georgia,serif;margin:6px 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;font-size:16px}
+.sub b{color:var(--gold);font-weight:800}
+.preview{background:var(--gold);color:var(--paperInk);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;display:inline-block;margin-bottom:8px}
+/* kalendarz */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;grid-auto-flow:dense;gap:9px}
+@media(min-width:600px){.grid{grid-auto-rows:120px;gap:12px}}
+.tile{position:relative;border:0;border-radius:12px;cursor:pointer;font:400 28px/1 "Yeseva One",Georgia,serif;
+box-shadow:inset 0 -5px 0 #0002,inset 0 1px 0 #fff4,0 6px 14px #0007;overflow:hidden;padding:0;
+display:flex;align-items:center;justify-content:center;transition:transform .15s;--rb:var(--gold);--bd:var(--paper);--bt:var(--paperInk)}
+.tile:active{transform:scale(.96)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tile::before,.tile::after{content:"";position:absolute;background:var(--rb)}
+.tile::before{left:calc(50% - 4px);top:0;bottom:0;width:8px}
+.tile::after{top:calc(50% - 4px);left:0;right:0;height:8px}
+.tile span{position:relative;z-index:1;background:var(--bd);color:var(--bt);padding:5px 8px;border-radius:50%;min-width:46px;min-height:46px;
+display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--rb),0 3px 8px #0005}
+/* cztery rodzaje papieru */
+.d1,.d2,.d3,.d4{background:radial-gradient(120% 90% at 20% 0%,#ffffff1f,transparent 55%),linear-gradient(150deg,#8e1b38 0%,#6b1028 50%,#470818 100%);--rb:linear-gradient(90deg,#b8862b,#f7d98a 50%,#b8862b);--bd:#5a0c22;--bt:#f3cf7a}
+.d2::after,.d3::before{display:block}
+.tile::before{width:6px;left:calc(50% - 3px);background:linear-gradient(90deg,#9c6f1f,#f7d98a 50%,#9c6f1f)}
+.tile::after{height:6px;top:calc(50% - 3px);background:linear-gradient(#9c6f1f,#f7d98a 50%,#9c6f1f)}
+.tile span{box-shadow:0 0 0 2px #e9c46a,0 0 0 5px #5a0c22,0 4px 10px #0007}
+.tile.w2{grid-column:span 2}.tile.h2{grid-row:span 2}.tile.big{grid-column:span 2;grid-row:span 2;font-size:48px}
+.tile.big span,.tile.h2 span{min-width:64px;min-height:64px}
+.tile.locked{filter:saturate(.6) brightness(.82);cursor:default}
+.tile.ready{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 -5px 0 #0002,0 0 0 3px var(--gold),0 0 22px #f0bf5a99}}
+.tile.open{background:#f6ecdc;color:var(--paperInk);box-shadow:inset 0 0 0 2px #e2d3bb,0 4px 10px #0005}
+.tile.open::before,.tile.open::after{display:none}
+.tile.open span{background:none;box-shadow:none;font-size:.8em;color:#7a4a3a}
+.tile.open small{position:absolute;bottom:7px;left:0;right:0;font:800 11px/1 Nunito,sans-serif;color:#8a6a5a;text-align:center}
+.pv{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--gold);color:var(--paperInk);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px max(10px,env(safe-area-inset-bottom));font-weight:800;font-size:15px;box-shadow:0 -6px 20px #0006}
+.pv select{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--paperInk);background:#fff6ef;color:var(--paperInk);padding:0 10px}
+body.haspv .wrap{padding-bottom:110px}body.haspv .toast{bottom:90px}
+.frame{border:9px solid transparent;border-radius:24px;padding:12px;
+background:linear-gradient(var(--bg),var(--bg)) padding-box,repeating-linear-gradient(45deg,#800020 0 12px,#f6ecdc 12px 24px) border-box;
+box-shadow:0 0 0 2px var(--gold),0 14px 40px #0008;position:relative;margin-top:26px}
+.garland{display:block;width:100%;height:46px;margin:-34px 0 0;position:relative;z-index:2;overflow:visible}
+.garland .b{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+.tile{outline:1px solid #f0bf5a66;outline-offset:-6px}
+.tile.open{outline-color:#b8862b88}
+.card{border:8px solid transparent!important;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(45deg,#800020 0 12px,#f6ecdc 12px 24px) border-box!important;box-shadow:0 0 0 2px var(--gold),0 20px 60px #000a!important}
+.lock .frame{display:flex;flex-direction:column;align-items:center;padding:28px 16px 22px;width:100%;max-width:460px}
+@media(prefers-reduced-motion:reduce){.garland .b{animation:none}}
+.rules{display:flex;width:100%;margin-top:9px;min-height:64px;border:0;border-radius:12px;cursor:pointer;align-items:center;justify-content:center;gap:10px;
+background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,serif;outline:2px dashed #80002088;outline-offset:-7px;box-shadow:inset 0 -5px 0 #0002,0 6px 14px #0007}
+.rules small{font:800 13px/1.2 Nunito,sans-serif;color:#8a6a5a}
+.rules:active{transform:scale(.98)}.rules:focus-visible{outline:3px solid var(--gold)}
+#sr{display:none;text-align:left;margin:0 0 20px;padding-left:22px;font-size:15.5px}
+#sr li{margin-bottom:8px}#sr b{color:#800020}
+.card.isrules{max-height:calc(100vh - 40px);overflow-y:auto}
+.btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:9px}
+.btnrow .rules{margin-top:0;flex-direction:column;gap:5px;font-size:21px;min-height:84px;padding:10px 12px}
+.rules small{text-align:center}
+#sw{display:none;text-align:left;margin:0 0 18px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6d6c4}
+.wi div{flex:1}.wi b{display:block;font-size:16px}.wi small{color:#9a5a66;font-size:13px}
+.wb{border:0;border-radius:999px;background:#1d6b4f;color:#fff;font:800 14px Nunito,sans-serif;min-height:40px;padding:0 14px;cursor:pointer;flex:none}
+.wb.undo{background:#eadccb;color:var(--paperInk)}
+.wdone b{text-decoration:line-through;opacity:.6}
+.wh{font-weight:800;font-size:13px;color:#9a5a66;margin:16px 0 0}
+.wempty{color:#7a5a5a;text-align:center;margin:6px 0 0}
+@keyframes shake{0%,100%{transform:none}15%{transform:rotate(-5deg) scale(1.03)}35%{transform:rotate(5deg) scale(1.06)}55%{transform:rotate(-4deg) scale(1.08)}75%{transform:rotate(3deg) scale(1.1)}90%{transform:scale(1.14)}}
+.tile.opening{animation:shake .5s ease-in-out;z-index:5}
+.tile.opening::before{transform:scaleY(0);transition:transform .25s .3s}
+.tile.opening::after{transform:scaleX(0);transition:transform .25s .3s}
+.tile.opening span{transform:scale(1.35);opacity:0;transition:transform .3s .25s,opacity .3s .3s}
+.spark{position:fixed;z-index:30;width:8px;height:8px;border-radius:2px;pointer-events:none}
+.ov.on{animation:fadein .3s}
+@keyframes fadein{from{background:#03140e00}}
+.btn{background:none!important;color:#8a6a5a!important;font:700 14px Nunito,sans-serif!important;text-decoration:underline;text-underline-offset:3px;min-height:44px!important;padding:0 16px!important}
+#sa{margin:-6px 0 14px}
+.later{border:1.5px solid #800020;background:none;color:#800020;font:800 14px Nunito,sans-serif;border-radius:999px;min-height:42px;padding:0 16px;cursor:pointer}
+.inw{font-weight:800;font-size:14px;color:#1d6b4f;margin:0}
+.wi{flex-wrap:wrap}
+.wctl{display:flex;gap:8px;align-items:flex-end;width:100%;margin-top:6px}
+.wdate{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:800;color:#9a5a66}
+.wdate input{font:600 16px Nunito,sans-serif;min-height:42px;border:1.5px solid #d9c3a8;border-radius:10px;padding:0 8px;background:#fff;color:var(--paperInk);width:100%}
+.wa>div:first-child{flex:1 1 100%}
+.wctl .wdate{flex:1 1 auto}
+.wi small{display:block}
+.wb.save{background:#800020}
+.wb.save:disabled{background:#d9c3a8;color:#fff;cursor:default}
+.wa>.wctl,.wa>.wctl2{flex:1 1 100%}
+.wctl2{width:100%;display:flex;justify-content:flex-end;margin-top:6px}
+.wctl2 .wb{min-height:36px;font-size:13px}
+.toast{z-index:40}
+.wi small.plan{color:#1d6b4f;font-weight:800}
+#sb{font-size:19px!important;line-height:1.5;font-weight:600;color:#2a0610!important;background:#fff;border:1px solid #e6cfa0;border-left:5px solid #b8862b;border-radius:12px;padding:14px 16px;margin:0 0 18px!important;text-align:left;box-shadow:0 2px 8px #0000000f}
+.card h2{color:#5a0c22}
+.foot{color:var(--soft);font-size:13px;text-align:center;margin-top:22px}
+/* ekran blokady */
+.lock{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.lock svg{width:min(62vw,260px);height:auto;margin-bottom:10px}
+.lock p{margin:0;color:var(--soft);max-width:34ch}
+.cd{display:flex;gap:10px;margin:18px 0 8px}
+.cd div{background:#0003;border:1px solid #ffffff1f;border-radius:14px;padding:10px 0;width:clamp(64px,19vw,84px)}
+.cd b{display:block;font:400 clamp(28px,8vw,38px)/1.1 "Yeseva One",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.cd small{font-size:13px;color:var(--soft)}
+/* karta niespodzianki */
+.ov{position:fixed;inset:0;background:#03140ecc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.card{background:var(--paper);color:var(--paperInk);border-radius:20px;max-width:440px;width:100%;padding:28px 24px 22px;
+box-shadow:0 20px 60px #000a;position:relative;text-align:center;border-top:10px solid var(--p1)}
+.ov.on .card.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.5) rotate(-6deg);opacity:0}}
+.kind{display:inline-block;font-weight:800;font-size:13px;color:#fff;background:var(--p1);border-radius:999px;padding:4px 12px}
+.card h2{font:400 clamp(26px,7vw,32px)/1.1 "Yeseva One",serif;margin:12px 0 10px;text-wrap:balance}
+.card p{margin:0 0 20px;font-size:17px}
+.day{font-size:13px;color:#9a5a66;font-weight:800;margin-top:10px}
+.btn{border:0;background:var(--p1);color:#fff;font:800 16px Nunito,sans-serif;border-radius:999px;min-height:48px;padding:0 28px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;
+background:var(--paper);color:var(--paperInk);font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px #0008;
+transition:.25s;z-index:20;font-size:15px;text-align:center;width:max-content;max-width:calc(100vw - 32px);border-radius:18px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.tile.ready,.ov.on .card,.tile.opening,.ov.on{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="st">
+  <div class="card" id="card">
+    <span class="kind" id="sk"></span>
+    <h2 id="st"></h2>
+    <p id="sb"></p>
+    <div id="sa"></div>
+    <ol id="sr">
+      <li><b>Bez podglądania.</b> Każde okienko otwierasz dopiero w jego dniu. Kafelki pilnują tego same, więc nawet nie próbuj.</li>
+      <li><b>Bony nie przepadają.</b> Jeśli atrakcja nie może się odbyć w swoim dniu, przesuwamy ją na najbliższy możliwy termin.</li>
+      <li><b>Siła wyższa</b> to: pogoda pod psem (Rio potwierdza), zamknięta restauracja, brak wolnych miejsc i rezerwacji, korki, choroba albo zepsute auto.</li>
+      <li><b>Odsetki.</b> Za każdą przełożoną atrakcję należy Ci się bonusowy przytulas. Odsetki nie podlegają negocjacjom.</li>
+      <li><b>Bony do wyboru</b> wykorzystujesz, kiedy chcesz, byle do końca zimy. Daj znać chwilę wcześniej, żebym zdążył się przygotować.</li>
+      <li><b>Wymiana.</b> Bonów nie można wymienić na gotówkę, ale za obopólną zgodą można je zamienić na inną atrakcję.</li>
+      <li><b>Joker z 12 grudnia</b> ma pierwszeństwo przed wszystkimi zasadami poza tą.</li>
+      <li><b>Reklamacje</b> przyjmowane są wyłącznie w formie buziaka.</li>
+    </ol>
+    <div id="sw"></div>
+    <button class="btn" id="close">Zamknij</button>
+    <div class="day" id="sd"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ======= NIESPODZIANKI — jedna na każdy dzień grudnia (1–31) ======= */
+const SURPRISES = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('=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'.split('').reverse().join('')), c => c.charCodeAt(0))));
+const YEAR = 2026;
+const WALLET = [2, 7, 9, 12, 15, 16, 22, 28];
+const BIG = [24, 31, 6], WIDE = [1, 14, 26, 9, 4], TALL = [5, 19, 12];
+const ORDER = [30, 27, 9, 3, 26, 6, 7, 28, 23, 12, 5, 13, 2, 10, 1, 25, 15, 16, 22, 19, 14, 18, 24, 20, 8, 31, 21, 29, 17, 11, 4];
+const FORCE_PREVIEW = true;
+const PREVIEW = FORCE_PREVIEW || location.hash === '#podglad';
+const KEY = 'advent' + YEAR + '-otwarte';
+const MONTHS = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+
+const app = document.getElementById('app');
+const ov = document.getElementById('ov');
+const toast = document.getElementById('toast');
+const start = new Date(YEAR, 11, 1, 0, 0, 0);
+let simDay = 31, simBase = Date.now();
+const simStart = () => simDay === 0 ? new Date(YEAR, 10, 30, 23, 59, 50).getTime() : new Date(YEAR, 11, simDay, 12).getTime();
+const now = () => PREVIEW ? new Date(simStart() + (Date.now() - simBase)) : new Date();
+const unlocked = d => now() >= new Date(YEAR, 11, d, 0, 0, 0);
+
+let opened = [];
+try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { opened = []; }
+let wallet = {};
+try { wallet = JSON.parse(localStorage.getItem(KEY + '-portfel') || '{}') || {}; } catch (e) { wallet = {}; }
+const saveWallet = () => { if (PREVIEW) return; try { localStorage.setItem(KEY + '-portfel', JSON.stringify(wallet)); } catch (e) {} };
+const TOPIC = 'kal-394c3995b6ff-test';
+function push(msg) {
+  const send = o => { try { fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(o) }).catch(() => {}); } catch (e) {} };
+  send({ topic: TOPIC + '-dane', message: JSON.stringify({ o: opened, w: wallet, t: Date.now() }) });
+  if (msg) send({ topic: TOPIC, title: 'Kalendarz adwentowy', message: msg, tags: ['gift'] });
+  try { localStorage.setItem(KEY + '-sync', String(Date.now())); } catch (e) {}
+}
+const fmtDate = v => { const x = new Date(v + 'T12:00:00'); return isNaN(x) ? v : x.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' }); };
+const isoDay = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const save = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} };
+
+const plDays = n => n === 1 ? 'dzień' : 'dni';
+const pad = n => String(n).padStart(2, '0');
+let timer = null, mode = '';
+
+function giftSvg() {
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+    '<ellipse cx="100" cy="186" rx="70" ry="8" fill="#0004"/>' +
+    '<rect x="34" y="88" width="132" height="96" rx="8" fill="#800020"/>' +
+    '<rect x="34" y="88" width="132" height="96" rx="8" fill="url(#sh)"/>' +
+    '<rect x="26" y="66" width="148" height="30" rx="7" fill="#9c2a48"/>' +
+    '<rect x="91" y="66" width="18" height="118" fill="#f0bf5a"/>' +
+    '<rect x="91" y="66" width="6" height="118" fill="#fff4"/>' +
+    '<path d="M100 66 C70 30 40 44 58 62 C66 70 88 68 100 66Z" fill="#f0bf5a"/>' +
+    '<path d="M100 66 C130 30 160 44 142 62 C134 70 112 68 100 66Z" fill="#c9922e"/>' +
+    '<circle cx="100" cy="64" r="9" fill="#f0bf5a"/>' +
+    '<defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs></svg>';
+}
+
+function garland() {
+  const cols = ['#f0bf5a', '#9c2a48', '#7fd1ae', '#fff6ef', '#5aa9f0'];
+  let s = '<svg class="garland" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M0 8 Q50 34 100 8 T200 8 T300 8 T400 8" fill="none" stroke="#1d6b4f" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M0 8 Q50 34 100 8 T200 8 T300 8 T400 8" fill="none" stroke="#2f8a66" stroke-width="2" stroke-dasharray="3 5"/>';
+  for (let i = 0; i < 16; i++) {
+    const x = 12 + i * 25, t = (x % 100) / 100, y = 8 + 26 * 4 * t * (1 - t) * 0.5 + 4;
+    s += '<g><rect x="' + (x - 2.5) + '" y="' + (y - 2) + '" width="5" height="5" fill="#333"/>' +
+      '<ellipse class="b" style="animation-delay:' + (i % 5) * 0.6 + 's" cx="' + x + '" cy="' + (y + 9) + '" rx="5" ry="8" fill="' + cols[i % 5] + '"/></g>';
+  }
+  return s + '</svg>';
+}
+function renderLock() {
+  mode = 'lock';
+  app.innerHTML = '<div class="lock"><div class="frame">' + garland() + giftSvg() +
+    '<h1>Jeszcze nie czas</h1>' +
+    '<p>Cierpliwości, kochanie. Pierwsze okienko otworzy się 1 grudnia o północy.</p>' +
+    '<div class="cd" aria-live="polite"><div><b id="cdD">0</b><small>dni</small></div><div><b id="cdH">00</b><small>godz.</small></div>' +
+    '<div><b id="cdM">00</b><small>min</small></div><div><b id="cdS">00</b><small>sek.</small></div></div></div></div>';
+  tick();
+}
+
+function tick() {
+  if (mode !== 'lock') return;
+  let ms = start - now();
+  if (ms <= 0) { renderCal(); return; }
+  const s = Math.floor(ms / 1000);
+  document.getElementById('cdD').textContent = Math.floor(s / 86400);
+  document.getElementById('cdH').textContent = pad(Math.floor(s % 86400 / 3600));
+  document.getElementById('cdM').textContent = pad(Math.floor(s % 3600 / 60));
+  document.getElementById('cdS').textContent = pad(s % 60);
+}
+
+function renderCal() {
+  mode = 'cal';
+  const n = now();
+  const todayTxt = n.getFullYear() === YEAR && n.getMonth() === 11 ? 'Dziś ' + n.getDate() + ' ' + MONTHS[11] : 'Grudzień ' + YEAR;
+  const tiles = ORDER.map((d, i) => {
+    const isOpen = opened.includes(d), can = unlocked(d);
+    const cls = ['tile', 'd' + (i % 4 + 1), BIG.includes(d) ? 'big' : WIDE.includes(d) ? 'w2' : TALL.includes(d) ? 'h2' : '', isOpen ? 'open' : can ? 'ready' : 'locked'].join(' ');
+    const lbl = isOpen ? SURPRISES[d - 1].t : can ? 'Otwórz okienko ' + d : 'Okienko ' + d + ', zamknięte';
+    return '<button class="' + cls + '" data-d="' + d + '" aria-label="' + lbl + '"><span>' + d + '</span>' +
+      '' + '</button>';
+  }).join('');
+  app.innerHTML = '<h1>Kalendarz adwentowy</h1>' +
+    '<p class="sub">' + todayTxt + ' · otwarte <b>' + opened.length + '</b> z 31</p>' +
+    '<div class="frame">' + garland() + '<div class="grid">' + tiles + '</div>' +
+    '<div class="btnrow"><button class="rules" id="walletBtn">Portfel <small>' + walletLabel() + '</small></button>' +
+    '<button class="rules" id="rulesBtn">Zasady <small>regulamin kalendarza</small></button></div></div>' +
+    '<p class="foot">Każdego dnia o północy otwiera się nowe okienko.</p>';
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('on');
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => toast.classList.remove('on'), 2200);
+}
+
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function walletLabel() {
+  const n = Object.keys(wallet).filter(d => !wallet[d].used).length;
+  return n === 0 ? 'bony do wykorzystania' : n === 1 ? '1 bon do wykorzystania' : n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' bony' : ' bonów') + ' do wykorzystania';
+}
+function panel(mode) {
+  document.getElementById('card').classList.toggle('isrules', mode !== 'day');
+  document.getElementById('sb').style.display = mode === 'day' ? '' : 'none';
+  document.getElementById('sa').style.display = mode === 'day' ? '' : 'none';
+  document.getElementById('sr').style.display = mode === 'rules' ? 'block' : 'none';
+  document.getElementById('sw').style.display = mode === 'wallet' ? 'block' : 'none';
+}
+function renderWallet() {
+  const keys = Object.keys(wallet).map(Number);
+  const act = keys.filter(d => !wallet[d].used).sort((a, b) => a - b);
+  const done = keys.filter(d => wallet[d].used).sort((a, b) => a - b);
+  const min = isoDay(now());
+  const rowA = d => { const w = wallet[d]; return '<div class="wi wa"><div><b>' + esc(SURPRISES[d - 1].t) + '</b>' +
+    (w.date ? '<small class="plan">Termin: ' + esc(fmtDate(w.date)) + '</small>' : '<small>Z okienka ' + d + ' grudnia · wybierz termin</small>') + '</div>' +
+    '<div class="wctl"><label class="wdate">Termin realizacji<input type="date" data-date="' + d + '" min="' + min + '" value="' + esc(w.date || '') + '"></label>' +
+    '<button class="wb save" data-save="' + d + '" disabled>Zapisz</button></div>' +
+    '<div class="wctl2"><button class="wb undo" data-use="' + d + '">Wykorzystany</button></div></div>'; };
+  const rowD = d => '<div class="wi wdone"><div><b>' + esc(SURPRISES[d - 1].t) + '</b><small>' + (wallet[d].date ? esc(fmtDate(wallet[d].date)) : d + ' grudnia') + '</small></div><button class="wb undo" data-undo="' + d + '">Cofnij</button></div>';
+  let h = act.length ? act.map(rowA).join('') : '<p class="wempty">' + (done.length ? 'Wszystkie bony wykorzystane!' : 'Portfel jest pusty. Trafią tu bony do realizacji w innym terminie.') + '</p>';
+  if (done.length) h += '<p class="wh">Wykorzystane</p>' + done.map(rowD).join('');
+  document.getElementById('sw').innerHTML = h;
+}
+function openWallet() {
+  panel('wallet');
+  document.getElementById('card').classList.add('pop');
+  document.getElementById('sk').textContent = 'Portfel';
+  document.getElementById('st').textContent = 'Portfel bonów';
+  document.getElementById('sd').textContent = 'Pokaż mi bon, kiedy chcesz go wykorzystać';
+  renderWallet();
+  ov.classList.add('on');
+  document.getElementById('close').focus({ preventScroll: true });
+  document.getElementById('card').scrollTop = 0;
+}
+document.getElementById('sw').addEventListener('click', e => {
+  const u = e.target.closest('[data-use]'), b = e.target.closest('[data-undo]');
+  if (u) { const d = +u.dataset.use; wallet[d].used = true; saveWallet(); renderWallet(); push('Wykorzystany bon: ' + SURPRISES[d - 1].t); }
+  if (b) { const d = +b.dataset.undo; wallet[d].used = false; saveWallet(); renderWallet(); push('Cofnięte: ' + SURPRISES[d - 1].t + ' wraca do portfela'); }
+});
+const dateEdit = e => {
+  const i = e.target.closest('[data-date]');
+  if (!i) return;
+  const d = +i.dataset.date, btn = document.querySelector('[data-save="' + d + '"]');
+  if (btn) btn.disabled = i.value === (wallet[d].date || '');
+};
+document.getElementById('sw').addEventListener('input', dateEdit);
+document.getElementById('sw').addEventListener('change', dateEdit);
+document.getElementById('sw').addEventListener('click', e => {
+  const sb = e.target.closest('[data-save]');
+  if (!sb || sb.disabled) return;
+  const d = +sb.dataset.save, i = document.querySelector('[data-date="' + d + '"]');
+  wallet[d].date = i.value;
+  saveWallet(); renderWallet();
+  showToast(i.value ? 'Zapisano termin: ' + fmtDate(i.value) : 'Usunięto termin');
+  push(i.value ? 'Karolina zaplanowała: ' + SURPRISES[d - 1].t + ' na ' + fmtDate(i.value) : 'Karolina usunęła termin: ' + SURPRISES[d - 1].t);
+});
+function dayActions(d) {
+  const w = wallet[d];
+  document.getElementById('sa').innerHTML = w ? '<p class="inw">' + (w.used ? 'Bon wykorzystany' : w.date ? 'W portfelu · termin: ' + esc(fmtDate(w.date)) : 'W portfelu · wybierz termin w portfelu') + '</p>'
+    : '<button class="later" data-later="' + d + '">Przełóż na inny dzień</button>';
+}
+document.getElementById('sa').addEventListener('click', e => {
+  const l = e.target.closest('[data-later]');
+  if (!l) return;
+  const d = +l.dataset.later;
+  wallet[d] = { date: '', used: false };
+  saveWallet(); dayActions(d);
+  push('Karolina przełożyła na inny dzień: ' + SURPRISES[d - 1].t);
+});
+function openRules() {
+  const c = document.getElementById('card');
+  panel('rules');
+  c.classList.add('pop');
+  document.getElementById('sk').textContent = 'Regulamin';
+  document.getElementById('st').textContent = 'Zasady kalendarza';
+  document.getElementById('sd').textContent = 'Obowiązuje cały grudzień';
+  ov.classList.add('on');
+  document.getElementById('close').focus({ preventScroll: true });
+  c.scrollTop = 0;
+}
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sparks(r) {
+  const cols = ['#f0bf5a', '#f7d98a', '#fff6ef', '#9c2a48'];
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement('i');
+    e.className = 'spark';
+    e.style.background = cols[i % 4];
+    e.style.left = cx + 'px'; e.style.top = cy + 'px';
+    document.body.appendChild(e);
+    const a = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
+    e.animate([{ transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px),calc(-50% + ' + (Math.sin(a) * dist - 30) + 'px)) scale(.4) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }],
+      { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => e.remove();
+  }
+}
+function flyCard(r) {
+  const card = document.getElementById('card');
+  card.classList.remove('pop');
+  if (RM || !r || !card.animate) return;
+  const c = card.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - (c.left + c.width / 2), dy = r.top + r.height / 2 - (c.top + c.height / 2);
+  card.animate([
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(-14deg)', opacity: 0 },
+    { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 90) + 'px) scale(.6) rotate(8deg)', opacity: 1, offset: .45 },
+    { transform: 'translate(0,-18px) scale(1.03) rotate(-2deg)', offset: .8 },
+    { transform: 'none' }
+  ], { duration: 800, easing: 'cubic-bezier(.25,.8,.3,1)' });
+}
+let busy = false;
+function startOpen(d, tile) {
+  if (busy) return;
+  const r = tile.getBoundingClientRect();
+  if (RM || tile.classList.contains('open')) { openDay(d, r); return; }
+  busy = true;
+  tile.classList.add('opening');
+  setTimeout(() => { sparks(r); openDay(d, r); busy = false; }, 520);
+}
+function openDay(d, r) {
+  panel('day');
+  const s = SURPRISES[d - 1];
+  document.getElementById('sk').textContent = s.k;
+  document.getElementById('st').textContent = s.t;
+  document.getElementById('sb').textContent = s.b;
+  document.getElementById('sd').textContent = d + ' ' + MONTHS[11];
+  let msg = '';
+  if (!opened.includes(d)) {
+    opened.push(d); save();
+    if (WALLET.includes(d) && !wallet[d]) { wallet[d] = { date: '', used: false }; saveWallet(); }
+    msg = 'Karolina otworzyła okienko ' + d + ': ' + s.t + (WALLET.includes(d) ? ' (bon w portfelu)' : '');
+  }
+  dayActions(d);
+  ov.classList.add('on');
+  flyCard(r);
+  document.getElementById('close').focus({ preventScroll: true });
+  if (msg) push(msg);
+}
+
+function closeCard() { ov.classList.remove('on'); renderCal(); }
+
+app.addEventListener('click', e => {
+  if (e.target.closest('#rulesBtn')) { openRules(); return; }
+  if (e.target.closest('#walletBtn')) { openWallet(); return; }
+  const b = e.target.closest('.tile');
+  if (!b) return;
+  const d = +b.dataset.d;
+  if (unlocked(d)) { startOpen(d, b); return; }
+  showToast('Cierpliwości, kochanie. Na to przyjdzie czas.');
+});
+document.getElementById('close').addEventListener('click', closeCard);
+ov.addEventListener('click', e => { if (e.target === ov) closeCard(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) closeCard(); });
+
+if (PREVIEW) {
+  document.body.classList.add('haspv');
+  const pv = document.createElement('div');
+  pv.className = 'pv';
+  const opts = ['<option value="0">30 lis, 10 s przed północą</option>'];
+  for (let d = 1; d <= 31; d++) opts.push('<option value="' + d + '">' + d + ' grudnia</option>');
+  pv.innerHTML = '<label for="sim">TEST, udawany dzień:</label><select id="sim">' + opts.join('') + '</select>';
+  document.body.appendChild(pv);
+  const sel = pv.querySelector('select');
+  sel.value = '31';
+  sel.addEventListener('change', () => { simDay = +sel.value; simBase = Date.now(); opened = []; wallet = {}; ov.classList.remove('on'); boot(); });
+}
+function boot() { if (now() < start) renderLock(); else renderCal(); }
+try { if (!PREVIEW && opened.length && Date.now() - (+localStorage.getItem(KEY + '-sync') || 0) > 6 * 3600 * 1000) push(''); } catch (e) {}
+boot();
+timer = setInterval(() => {
+  if (mode === 'lock') tick();
+  else if (!ov.classList.contains('on') && !PREVIEW) {
+    const t = now().toDateString();
+    if (t !== boot.last) { boot.last = t; renderCal(); }
+  }
+}, 1000);
+boot.last = now().toDateString();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !ov.classList.contains('on')) boot(); });
+}
+</script>
+</body>
+</html>
