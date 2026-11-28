@@ -19,7 +19,7 @@
    COLOUR and TYPE: głębokie wino, malinowy i butelkowa zieleń paczek, złoto jako akcent; Yeseva One + Nunito
    LAYOUT: tytuł i licznik nad siatką, siatka to całość pierwszego ekranu, okienko otwiera się jako karta */
 :root{color-scheme:dark;--bg:#0f3a2c;--bg2:#071f17;--ink:#fbeee6;--soft:#cfe3d8;--gold:#f0bf5a;--gold2:#c9922e;
---p1:#c8102e;--p2:#1d6b4f;--p3:#e04a5f;--p4:#0f3a2c;--paper:#fff6ef;--paperInk:#3a0b18}
+--p1:#800020;--p2:#1d6b4f;--p3:#9c2a48;--p4:#0f3a2c;--paper:#fff6ef;--paperInk:#3a0b18}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg2)}html,body{min-height:100%}
@@ -66,22 +66,22 @@ display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(
 .pv select{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--paperInk);background:#fff6ef;color:var(--paperInk);padding:0 10px}
 body.haspv .wrap{padding-bottom:110px}body.haspv .toast{bottom:90px}
 .frame{border:9px solid transparent;border-radius:24px;padding:12px;
-background:linear-gradient(var(--bg),var(--bg)) padding-box,repeating-linear-gradient(45deg,#c8102e 0 12px,#f6ecdc 12px 24px) border-box;
+background:linear-gradient(var(--bg),var(--bg)) padding-box,repeating-linear-gradient(45deg,#800020 0 12px,#f6ecdc 12px 24px) border-box;
 box-shadow:0 0 0 2px var(--gold),0 14px 40px #0008;position:relative;margin-top:26px}
 .garland{display:block;width:100%;height:46px;margin:-34px 0 0;position:relative;z-index:2;overflow:visible}
 .garland .b{animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.45}}
 .tile{outline:1px solid #f0bf5a66;outline-offset:-6px}
 .tile.open{outline-color:#b8862b88}
-.card{border:8px solid transparent!important;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(45deg,#c8102e 0 12px,#f6ecdc 12px 24px) border-box!important;box-shadow:0 0 0 2px var(--gold),0 20px 60px #000a!important}
+.card{border:8px solid transparent!important;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(45deg,#800020 0 12px,#f6ecdc 12px 24px) border-box!important;box-shadow:0 0 0 2px var(--gold),0 20px 60px #000a!important}
 .lock .frame{display:flex;flex-direction:column;align-items:center;padding:28px 16px 22px;width:100%;max-width:460px}
 @media(prefers-reduced-motion:reduce){.garland .b{animation:none}}
 .rules{display:flex;width:100%;margin-top:9px;min-height:64px;border:0;border-radius:12px;cursor:pointer;align-items:center;justify-content:center;gap:10px;
-background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,serif;outline:2px dashed #c8102e88;outline-offset:-7px;box-shadow:inset 0 -5px 0 #0002,0 6px 14px #0007}
+background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,serif;outline:2px dashed #80002088;outline-offset:-7px;box-shadow:inset 0 -5px 0 #0002,0 6px 14px #0007}
 .rules small{font:800 13px/1.2 Nunito,sans-serif;color:#8a6a5a}
 .rules:active{transform:scale(.98)}.rules:focus-visible{outline:3px solid var(--gold)}
 #sr{display:none;text-align:left;margin:0 0 20px;padding-left:22px;font-size:15.5px}
-#sr li{margin-bottom:8px}#sr b{color:#c8102e}
+#sr li{margin-bottom:8px}#sr b{color:#800020}
 .card.isrules{max-height:calc(100vh - 40px);overflow-y:auto}
 .btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:9px}
 .btnrow .rules{margin-top:0;flex-direction:column;gap:5px;font-size:21px;min-height:84px;padding:10px 12px}
@@ -202,7 +202,7 @@ function giftSvg() {
 }
 
 function garland() {
-  const cols = ['#f0bf5a', '#e04a5f', '#7fd1ae', '#fff6ef', '#5aa9f0'];
+  const cols = ['#f0bf5a', '#9c2a48', '#7fd1ae', '#fff6ef', '#5aa9f0'];
   let s = '<svg class="garland" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true">' +
     '<path d="M0 8 Q50 34 100 8 T200 8 T300 8 T400 8" fill="none" stroke="#1d6b4f" stroke-width="7" stroke-linecap="round"/>' +
     '<path d="M0 8 Q50 34 100 8 T200 8 T300 8 T400 8" fill="none" stroke="#2f8a66" stroke-width="2" stroke-dasharray="3 5"/>';
