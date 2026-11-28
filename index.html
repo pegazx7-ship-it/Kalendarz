@@ -84,6 +84,17 @@ background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,se
 #sr{display:none;text-align:left;margin:0 0 20px;padding-left:22px;font-size:15.5px}
 #sr li{margin-bottom:8px}#sr b{color:#c8102e}
 .card.isrules{max-height:calc(100vh - 40px);overflow-y:auto}
+.btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:9px}
+.btnrow .rules{margin-top:0;flex-direction:column;gap:5px;font-size:21px;min-height:84px;padding:10px 12px}
+.rules small{text-align:center}
+#sw{display:none;text-align:left;margin:0 0 18px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6d6c4}
+.wi div{flex:1}.wi b{display:block;font-size:16px}.wi small{color:#9a5a66;font-size:13px}
+.wb{border:0;border-radius:999px;background:#1d6b4f;color:#fff;font:800 14px Nunito,sans-serif;min-height:40px;padding:0 14px;cursor:pointer;flex:none}
+.wb.undo{background:#eadccb;color:var(--paperInk)}
+.wdone b{text-decoration:line-through;opacity:.6}
+.wh{font-weight:800;font-size:13px;color:#9a5a66;margin:16px 0 0}
+.wempty{color:#7a5a5a;text-align:center;margin:6px 0 0}
 .foot{color:var(--soft);font-size:13px;text-align:center;margin-top:22px}
 /* ekran blokady */
 .lock{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -130,6 +141,7 @@ transition:.25s;z-index:20;font-size:15px;text-align:center;width:max-content;ma
       <li><b>Joker z 12 grudnia</b> ma pierwszeństwo przed wszystkimi zasadami poza tą.</li>
       <li><b>Reklamacje</b> przyjmowane są wyłącznie w formie buziaka.</li>
     </ol>
+    <div id="sw"></div>
     <button class="btn" id="close">Zamknij</button>
     <div class="day" id="sd"></div>
   </div>
@@ -158,6 +170,9 @@ const unlocked = d => now() >= new Date(YEAR, 11, d, 0, 0, 0);
 
 let opened = [];
 try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { opened = []; }
+let used = [];
+try { used = JSON.parse(localStorage.getItem(KEY + '-uzyte') || '[]'); } catch (e) { used = []; }
+const saveUsed = () => { if (PREVIEW) return; try { localStorage.setItem(KEY + '-uzyte', JSON.stringify(used)); } catch (e) {} };
 const save = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} };
 
 const plDays = n => n === 1 ? 'dzień' : 'dni';
@@ -225,7 +240,8 @@ function renderCal() {
   app.innerHTML = '<h1>Kalendarz adwentowy</h1>' +
     '<p class="sub">' + todayTxt + ' · otwarte <b>' + opened.length + '</b> z 31</p>' +
     '<div class="frame">' + garland() + '<div class="grid">' + tiles + '</div>' +
-    '<button class="rules" id="rulesBtn">Zasady <small>czyli regulamin kalendarza</small></button></div>' +
+    '<div class="btnrow"><button class="rules" id="walletBtn">Portfel <small>' + walletLabel() + '</small></button>' +
+    '<button class="rules" id="rulesBtn">Zasady <small>regulamin kalendarza</small></button></div></div>' +
     '<p class="foot">Każdego dnia o północy otwiera się nowe okienko.</p>';
 }
 
@@ -236,27 +252,58 @@ function showToast(msg) {
   showToast.t = setTimeout(() => toast.classList.remove('on'), 2200);
 }
 
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function walletLabel() {
+  const n = opened.filter(d => !used.includes(d)).length;
+  return n === 0 ? 'bony do wykorzystania' : n === 1 ? '1 bon do wykorzystania' : n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' bony' : ' bonów') + ' do wykorzystania';
+}
+function panel(mode) {
+  document.getElementById('card').classList.toggle('isrules', mode !== 'day');
+  document.getElementById('sb').style.display = mode === 'day' ? '' : 'none';
+  document.getElementById('sr').style.display = mode === 'rules' ? 'block' : 'none';
+  document.getElementById('sw').style.display = mode === 'wallet' ? 'block' : 'none';
+}
+function renderWallet() {
+  const row = (d, done) => '<div class="wi' + (done ? ' wdone' : '') + '"><div><b>' + esc(SURPRISES[d - 1].t) + '</b><small>' + d + ' grudnia · ' + esc(SURPRISES[d - 1].k) + '</small></div>' +
+    '<button class="wb' + (done ? ' undo' : '') + '" data-' + (done ? 'undo' : 'use') + '="' + d + '">' + (done ? 'Cofnij' : 'Wykorzystany') + '</button></div>';
+  const act = opened.filter(d => !used.includes(d)).sort((a, b) => a - b);
+  const done = used.filter(d => opened.includes(d)).sort((a, b) => a - b);
+  let h = act.length ? act.map(d => row(d, false)).join('') : '<p class="wempty">' + (opened.length ? 'Wszystkie bony wykorzystane!' : 'Portfel jest pusty. Otwieraj okienka, a bony same tu trafią.') + '</p>';
+  if (done.length) h += '<p class="wh">Wykorzystane</p>' + done.map(d => row(d, true)).join('');
+  document.getElementById('sw').innerHTML = h;
+}
+function openWallet() {
+  panel('wallet');
+  document.getElementById('sk').textContent = 'Portfel';
+  document.getElementById('st').textContent = 'Portfel bonów';
+  document.getElementById('sd').textContent = 'Pokaż mi bon, kiedy chcesz go wykorzystać';
+  renderWallet();
+  ov.classList.add('on');
+  document.getElementById('close').focus({ preventScroll: true });
+  document.getElementById('card').scrollTop = 0;
+}
+document.getElementById('sw').addEventListener('click', e => {
+  const u = e.target.closest('[data-use]'), b = e.target.closest('[data-undo]');
+  if (u) { const d = +u.dataset.use; if (!used.includes(d)) used.push(d); saveUsed(); renderWallet(); }
+  if (b) { const d = +b.dataset.undo; used = used.filter(x => x !== d); saveUsed(); renderWallet(); }
+});
 function openRules() {
   const c = document.getElementById('card');
-  c.classList.add('isrules');
+  panel('rules');
   document.getElementById('sk').textContent = 'Regulamin';
   document.getElementById('st').textContent = 'Zasady kalendarza';
-  document.getElementById('sb').style.display = 'none';
-  document.getElementById('sr').style.display = 'block';
   document.getElementById('sd').textContent = 'Obowiązuje cały grudzień';
   ov.classList.add('on');
   document.getElementById('close').focus({ preventScroll: true });
   c.scrollTop = 0;
 }
 function openDay(d) {
-  document.getElementById('card').classList.remove('isrules');
-  document.getElementById('sb').style.display = '';
-  document.getElementById('sr').style.display = 'none';
+  panel('day');
   const s = SURPRISES[d - 1];
   document.getElementById('sk').textContent = s.k;
   document.getElementById('st').textContent = s.t;
   document.getElementById('sb').textContent = s.b;
-  document.getElementById('sd').textContent = d + ' ' + MONTHS[11];
+  document.getElementById('sd').textContent = d + ' ' + MONTHS[11] + (used.includes(d) ? ' · wykorzystany' : ' · bon trafia do portfela');
   ov.classList.add('on');
   document.getElementById('close').focus();
   if (!opened.includes(d)) { opened.push(d); save(); }
@@ -266,6 +313,7 @@ function closeCard() { ov.classList.remove('on'); renderCal(); }
 
 app.addEventListener('click', e => {
   if (e.target.closest('#rulesBtn')) { openRules(); return; }
+  if (e.target.closest('#walletBtn')) { openWallet(); return; }
   const b = e.target.closest('.tile');
   if (!b) return;
   const d = +b.dataset.d;
@@ -286,7 +334,7 @@ if (PREVIEW) {
   document.body.appendChild(pv);
   const sel = pv.querySelector('select');
   sel.value = '31';
-  sel.addEventListener('change', () => { simDay = +sel.value; simBase = Date.now(); opened = []; ov.classList.remove('on'); boot(); });
+  sel.addEventListener('change', () => { simDay = +sel.value; simBase = Date.now(); opened = []; used = []; ov.classList.remove('on'); boot(); });
 }
 function boot() { if (now() < start) renderLock(); else renderCal(); }
 boot();
