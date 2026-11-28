@@ -94,6 +94,14 @@ background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,se
 .wdone b{text-decoration:line-through;opacity:.6}
 .wh{font-weight:800;font-size:13px;color:#9a5a66;margin:16px 0 0}
 .wempty{color:#7a5a5a;text-align:center;margin:6px 0 0}
+@keyframes shake{0%,100%{transform:none}15%{transform:rotate(-5deg) scale(1.03)}35%{transform:rotate(5deg) scale(1.06)}55%{transform:rotate(-4deg) scale(1.08)}75%{transform:rotate(3deg) scale(1.1)}90%{transform:scale(1.14)}}
+.tile.opening{animation:shake .5s ease-in-out;z-index:5}
+.tile.opening::before{transform:scaleY(0);transition:transform .25s .3s}
+.tile.opening::after{transform:scaleX(0);transition:transform .25s .3s}
+.tile.opening span{transform:scale(1.35);opacity:0;transition:transform .3s .25s,opacity .3s .3s}
+.spark{position:fixed;z-index:30;width:8px;height:8px;border-radius:2px;pointer-events:none}
+.ov.on{animation:fadein .3s}
+@keyframes fadein{from{background:#03140e00}}
 .foot{color:var(--soft);font-size:13px;text-align:center;margin-top:22px}
 /* ekran blokady */
 .lock{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -108,7 +116,7 @@ background:#f6ecdc;color:var(--paperInk);font:400 24px/1 "Yeseva One",Georgia,se
 .ov.on{display:flex}
 .card{background:var(--paper);color:var(--paperInk);border-radius:20px;max-width:440px;width:100%;padding:28px 24px 22px;
 box-shadow:0 20px 60px #000a;position:relative;text-align:center;border-top:10px solid var(--p1)}
-.ov.on .card{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.ov.on .card.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.5) rotate(-6deg);opacity:0}}
 .kind{display:inline-block;font-weight:800;font-size:13px;color:#fff;background:var(--p1);border-radius:999px;padding:4px 12px}
 .card h2{font:400 clamp(26px,7vw,32px)/1.1 "Yeseva One",serif;margin:12px 0 10px;text-wrap:balance}
@@ -120,7 +128,7 @@ box-shadow:0 20px 60px #000a;position:relative;text-align:center;border-top:10px
 background:var(--paper);color:var(--paperInk);font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px #0008;
 transition:.25s;z-index:20;font-size:15px;text-align:center;width:max-content;max-width:calc(100vw - 32px);border-radius:18px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){.tile.ready,.ov.on .card{animation:none}.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.tile.ready,.ov.on .card,.tile.opening,.ov.on{animation:none}.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -274,6 +282,7 @@ function renderWallet() {
 }
 function openWallet() {
   panel('wallet');
+  document.getElementById('card').classList.add('pop');
   document.getElementById('sk').textContent = 'Portfel';
   document.getElementById('st').textContent = 'Portfel bonów';
   document.getElementById('sd').textContent = 'Pokaż mi bon, kiedy chcesz go wykorzystać';
@@ -290,6 +299,7 @@ document.getElementById('sw').addEventListener('click', e => {
 function openRules() {
   const c = document.getElementById('card');
   panel('rules');
+  c.classList.add('pop');
   document.getElementById('sk').textContent = 'Regulamin';
   document.getElementById('st').textContent = 'Zasady kalendarza';
   document.getElementById('sd').textContent = 'Obowiązuje cały grudzień';
@@ -297,7 +307,45 @@ function openRules() {
   document.getElementById('close').focus({ preventScroll: true });
   c.scrollTop = 0;
 }
-function openDay(d) {
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sparks(r) {
+  const cols = ['#f0bf5a', '#f7d98a', '#fff6ef', '#9c2a48'];
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement('i');
+    e.className = 'spark';
+    e.style.background = cols[i % 4];
+    e.style.left = cx + 'px'; e.style.top = cy + 'px';
+    document.body.appendChild(e);
+    const a = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
+    e.animate([{ transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px),calc(-50% + ' + (Math.sin(a) * dist - 30) + 'px)) scale(.4) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }],
+      { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => e.remove();
+  }
+}
+function flyCard(r) {
+  const card = document.getElementById('card');
+  card.classList.remove('pop');
+  if (RM || !r || !card.animate) return;
+  const c = card.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - (c.left + c.width / 2), dy = r.top + r.height / 2 - (c.top + c.height / 2);
+  card.animate([
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(-14deg)', opacity: 0 },
+    { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 90) + 'px) scale(.6) rotate(8deg)', opacity: 1, offset: .45 },
+    { transform: 'translate(0,-18px) scale(1.03) rotate(-2deg)', offset: .8 },
+    { transform: 'none' }
+  ], { duration: 800, easing: 'cubic-bezier(.25,.8,.3,1)' });
+}
+let busy = false;
+function startOpen(d, tile) {
+  if (busy) return;
+  const r = tile.getBoundingClientRect();
+  if (RM || tile.classList.contains('open')) { openDay(d, r); return; }
+  busy = true;
+  tile.classList.add('opening');
+  setTimeout(() => { sparks(r); openDay(d, r); busy = false; }, 520);
+}
+function openDay(d, r) {
   panel('day');
   const s = SURPRISES[d - 1];
   document.getElementById('sk').textContent = s.k;
@@ -305,7 +353,8 @@ function openDay(d) {
   document.getElementById('sb').textContent = s.b;
   document.getElementById('sd').textContent = d + ' ' + MONTHS[11] + (!WALLET.includes(d) ? '' : used.includes(d) ? ' · wykorzystany' : ' · bon trafia do portfela');
   ov.classList.add('on');
-  document.getElementById('close').focus();
+  flyCard(r);
+  document.getElementById('close').focus({ preventScroll: true });
   if (!opened.includes(d)) { opened.push(d); save(); }
 }
 
@@ -317,7 +366,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('.tile');
   if (!b) return;
   const d = +b.dataset.d;
-  if (unlocked(d)) { openDay(d); return; }
+  if (unlocked(d)) { startOpen(d, b); return; }
   showToast('Cierpliwości, kochanie. Na to przyjdzie czas.');
 });
 document.getElementById('close').addEventListener('click', closeCard);
